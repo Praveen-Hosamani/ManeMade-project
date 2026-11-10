@@ -447,14 +447,58 @@
 }
 
 @media (max-width: 600px) {
+  .checkout-page {
+    padding: 20px 10px;
+  }
+
+  .step-content-box {
+    padding: 20px;
+  }
+
+  .step-title {
+    font-size: 1.25rem;
+  }
+
   .form-grid {
     grid-template-columns: 1fr;
+    gap: 15px;
   }
   .full-width {
     grid-column: span 1;
   }
   .checkout-stepper {
     padding: 0;
+    margin-bottom: 30px;
+  }
+
+  .step-number {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .step-label {
+    font-size: 0.7rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .step-label {
+    display: none; /* Hide labels on very small screens */
+  }
+
+  .step-connector {
+    margin: 0 5px;
+    margin-top: -16px;
+  }
+
+  .step-actions {
+    flex-direction: column-reverse;
+  }
+
+  .primary-btn, .secondary-btn {
+    width: 100%;
   }
 }
 

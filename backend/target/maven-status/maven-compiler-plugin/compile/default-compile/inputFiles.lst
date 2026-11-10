@@ -1,15 +1,16 @@
-E:\ManeMade-project\backend\src\main\java\com\manemade\service\ProductService.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\controller\UserController.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\config\CorsConfig.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\model\OrderItem.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\model\User.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\repository\OrderRepository.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\service\AuthService.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\repository\ProductRepository.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\controller\AuthController.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\repository\UserRepository.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\model\Order.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\model\Product.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\BackendApplication.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\controller\OrderController.java
-E:\ManeMade-project\backend\src\main\java\com\manemade\controller\ProductController.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\controller\ProductController.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\model\Order.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\model\Product.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\config\CorsConfig.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\repository\ProductRepository.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\service\AuthService.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\controller\UserController.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\repository\OrderRepository.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\BackendApplication.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\controller\AuthController.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\backend\BackendApplication.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\model\OrderItem.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\service\ProductService.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\controller\OrderController.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\model\User.java
+D:\My Projects\ManeMade-project\backend\src\main\java\com\manemade\repository\UserRepository.java

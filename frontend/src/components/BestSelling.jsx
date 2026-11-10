@@ -28,7 +28,7 @@ const BestSelling = ({ onAddToCart }) => {
       <h2 className="best-selling-title">Best Selling Products</h2>
       <div className="products-grid">
         {products.map((product) => (
-          <div className="product-card" key={product.id}>
+          <div className="product-card" id={`product-${product.id}`} key={product.id}>
             <div className="product-image-wrapper">
               <img src={product.image} alt={product.name} />
             </div>

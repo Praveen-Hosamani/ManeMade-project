@@ -46,7 +46,20 @@ html, body {
   margin-left: 80px;
   cursor: pointer;
   object-fit: contain;
-  /* Hover effect removed as requested */
+}
+
+@media (max-width: 1024px) {
+  .navbar-logo img {
+    margin-left: 40px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar-logo img {
+    margin-left: 10px;
+    height: 50px;
+  }
 }
 
 /* Search Section */
@@ -200,10 +213,24 @@ html, body {
   padding-right: 50px; /* Moves buttons slightly left */
 }
 
+@media (max-width: 1200px) {
+  .navbar-actions {
+    gap: 30px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .navbar-actions {
+    gap: 20px;
+    padding-right: 10px;
+  }
+}
+
 .action-btn {
   background: none;
   border: none;
-  font-size: 17px; /* Slightly bigger */
+  font-size: 17px; 
   font-weight: 600;
   color: var(--text-dark);
   cursor: pointer;
@@ -213,6 +240,15 @@ html, body {
   transition: color 0.2s ease;
   padding: 8px 10px;
   text-decoration: none; /* Remove underline on Link */
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .action-btn {
+    font-size: 14px;
+    padding: 5px;
+    gap: 4px;
+  }
 }
 
 .action-btn:hover {
@@ -418,22 +454,85 @@ html, body {
 /* Responsive Styles */
 @media (max-width: 768px) {
   .navbar {
-    padding: 8px 15px;
+    padding: 10px 15px;
     flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .navbar-logo {
+    flex: 0 0 auto;
   }
 
   .navbar-logo img {
-    height: 55px;
+    height: 45px;
+    margin-left: 0;
   }
 
   .navbar-actions {
-    gap: 15px;
+    flex: 0 0 auto;
+    padding-right: 0;
+    gap: 10px;
   }
 
   .navbar-search {
     order: 3;
     flex: 100%;
-    margin-top: 12px;
+    margin-top: 10px;
     max-width: none;
+    padding: 0 5px;
+  }
+
+  .search-input-wrapper {
+    padding: 4px 12px;
+  }
+
+  .search-input {
+    font-size: 14px;
+  }
+
+  .user-profile {
+    padding: 5px 10px;
+  }
+
+  .user-name {
+    display: none; /* Hide name on small mobile to save space */
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 400px) {
+  .navbar {
+    padding: 8px 10px;
+  }
+
+  .navbar-logo img {
+    height: 40px;
+  }
+
+  .navbar-actions {
+    gap: 5px;
+  }
+  
+  .action-btn {
+    padding: 5px 3px;
+  }
+
+  .action-btn span {
+    display: none; /* Hide text, only show icons/badges */
+  }
+
+  .cart-badge {
+    top: -5px;
+    right: -5px;
+  }
+}
+
+@media (max-width: 320px) {
+  .navbar-logo img {
+    height: 35px;
+  }
+  
+  .navbar-actions {
+    gap: 2px;
   }
 }

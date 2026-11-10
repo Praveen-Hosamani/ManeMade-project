@@ -190,3 +190,30 @@ p {
   color: #333;
   font-size: 0.9rem;
 }
+
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 30px 20px;
+    width: 90%;
+    margin: 0 auto;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  .otp-inputs {
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .otp-inputs input {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .primary-btn {
+    padding: 12px;
+  }
+}

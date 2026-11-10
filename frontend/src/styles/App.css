@@ -1,3 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  width: 100vw;
+}
+
 .App {
   text-align: center;
   font-family: 'Poppins', sans-serif;
@@ -5,4 +16,11 @@
   padding: 0;
   padding-top: 80px; /* Space for the fixed navbar */
   width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .App {
+    padding-top: 130px; /* More space for the wrapped navbar search bar */
+  }
 }

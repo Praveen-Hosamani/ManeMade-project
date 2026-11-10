@@ -56,13 +56,32 @@ const Navbar = ({ cartCount }) => {
     setShowDropdown(false);
     setSearchQuery('');
     
+    const scrollToProduct = () => {
+      const element = document.getElementById(`product-${productId}`);
+      if (element) {
+        // Offset for the fixed header
+        const headerOffset = 100;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        
+        window.scrollTo({
+           top: offsetPosition,
+           behavior: "smooth"
+        });
+
+        element.classList.add('search-highlight');
+        setTimeout(() => {
+          element.classList.remove('search-highlight');
+        }, 2000);
+      }
+    };
+
     // If not on home page, navigate home first
     if (window.location.pathname !== '/') {
       navigate('/');
-      setTimeout(() => {
-        const element = document.getElementById('best-selling');
-        if (element) element.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+      setTimeout(scrollToProduct, 100);
+    } else {
+      scrollToProduct();
     }
   };
 
@@ -88,8 +107,17 @@ const Navbar = ({ cartCount }) => {
             value={searchQuery}
             onChange={handleInputChange}
             onFocus={() => searchQuery.trim() !== '' && setShowDropdown(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && filteredProducts.length > 0) {
+                handleItemClick(filteredProducts[0].id);
+              }
+            }}
           />
-          <button className="search-button">
+          <button className="search-button" onClick={() => {
+              if (filteredProducts.length > 0) {
+                handleItemClick(filteredProducts[0].id);
+              }
+          }}>
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <circle cx="10" cy="10" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>

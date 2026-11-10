@@ -116,8 +116,31 @@
     color: #64748b;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+    .profile-container {
+        padding: 40px 15px;
+    }
+
     .simple-profile {
-        padding: 40px 20px;
+        padding: 30px 20px;
+        border-radius: 20px;
+    }
+
+    .profile-avatar-large {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+
+    .profile-name-title {
+        font-size: 1.5rem;
+    }
+
+    .detail-value {
+        font-size: 0.95rem;
+    }
+
+    .profile-subtitle {
+        margin-bottom: 30px;
     }
 }

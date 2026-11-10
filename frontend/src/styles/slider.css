@@ -119,13 +119,51 @@
 }
 
 /* Responsiveness */
+@media (max-width: 1024px) {
+  .slider-container {
+    height: 350px;
+    width: 95%;
+  }
+}
+
 @media (max-width: 768px) {
   .slider-container {
-    height: 300px;
+    height: 250px;
+    margin: 20px auto;
   }
   
+  .slide img {
+    object-position: left center; /* Prioritize the text on the left */
+  }
+
   .slider-arrow {
-    width: 40px;
-    height: 40px;
+    width: 35px;
+    height: 35px;
+  }
+
+  .slider-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .slider-indicators {
+    bottom: 15px;
+    gap: 8px;
+  }
+
+  .indicator {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .slider-container {
+    height: 180px;
+    border-radius: 12px;
+  }
+
+  .slider-arrow {
+    display: none; /* Hide arrows on very small screens to save space */
   }
 }

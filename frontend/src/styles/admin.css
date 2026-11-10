@@ -516,8 +516,65 @@
 }
 
 @media (max-width: 1024px) {
-  .admin-sidebar { width: 80px; }
-  .admin-logo h2, .profile-info, .admin-role, .admin-name, .nav-item span:not(:first-child) { display: none; }
+  .admin-sidebar { width: 80px; padding: 20px 0; }
+  .admin-logo h2, .admin-role, .admin-name, .nav-item span { display: none; }
   .admin-main { margin-left: 80px; }
   .nav-item { justify-content: center; padding: 14px; }
+  .admin-header { padding: 0 20px; }
+  .header-search input { width: 200px; }
+}
+
+@media (max-width: 768px) {
+  .admin-header {
+    height: auto;
+    padding: 15px;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .header-search {
+    width: 100%;
+  }
+
+  .header-search input {
+    width: 100%;
+  }
+
+  .admin-content {
+    padding: 20px;
+  }
+
+  .section-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .admin-table-container {
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table {
+    min-width: 800px; /* Force scroll on mobile */
+  }
+
+  .admin-modal {
+    padding: 20px;
+    margin: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-sidebar {
+    width: 60px;
+  }
+
+  .admin-main {
+    margin-left: 60px;
+  }
+
+  .nav-item {
+    gap: 0;
+    padding: 10px;
+  }
 }
