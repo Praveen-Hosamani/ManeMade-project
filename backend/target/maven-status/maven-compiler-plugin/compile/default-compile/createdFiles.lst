@@ -2,6 +2,7 @@ com\manemade\repository\OrderRepository.class
 com\manemade\config\CorsConfig.class
 com\manemade\model\Product.class
 com\manemade\repository\UserRepository.class
+com\manemade\backend\BackendApplication.class
 com\manemade\model\Order.class
 com\manemade\controller\AuthController.class
 com\manemade\model\OrderItem.class
