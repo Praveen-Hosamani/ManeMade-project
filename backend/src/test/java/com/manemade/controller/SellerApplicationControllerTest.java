@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -126,6 +127,29 @@ class SellerApplicationControllerTest {
                 .andExpect(jsonPath("$[0].shopAddress").value("Shop address"))
                 .andExpect(jsonPath("$[0].shopCategory").value("Produce"))
                 .andExpect(jsonPath("$[0].passwordHash").doesNotExist());
+    }
+
+    @Test
+    void requiresAdminSessionToRemoveSeller() throws Exception {
+        when(adminSessionService.isAuthenticated(any())).thenReturn(false);
+
+        mockMvc.perform(delete("/api/admin/sellers/18"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Admin authentication is required."));
+
+        verifyNoInteractions(sellerApplicationService);
+    }
+
+    @Test
+    void allowsAdminToRemoveSeller() throws Exception {
+        when(adminSessionService.isAuthenticated(any())).thenReturn(true);
+
+        mockMvc.perform(delete("/api/admin/sellers/18"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Seller account removed."));
+
+        verify(sellerApplicationService).removeApprovedSeller(18L);
     }
 
     @Test

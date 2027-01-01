@@ -309,7 +309,7 @@
 }
 
 .approved-sellers-table {
-  min-width: 1000px;
+  min-width: 1100px;
 }
 
 .approved-sellers-table td:nth-child(3) {
@@ -366,64 +366,6 @@
   border-radius: 10px;
   background: #fef2f2;
   color: #b91c1c;
-}
-
-.seller-password-setup-section {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.seller-password-setup-section h3 {
-  margin: 0;
-  color: var(--admin-text);
-}
-
-.seller-password-setup-list {
-  display: grid;
-  gap: 14px;
-}
-
-.seller-password-setup-card {
-  display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr);
-  align-items: center;
-  gap: 18px;
-  padding: 18px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.seller-password-setup-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  gap: 12px;
-}
-
-.seller-password-setup-fields label {
-  display: grid;
-  gap: 6px;
-  color: var(--admin-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.seller-password-setup-fields input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  color: var(--admin-text);
-  font: inherit;
-}
-
-.seller-password-setup-fields button {
-  grid-column: 1 / -1;
-  justify-self: start;
 }
 
 .seller-applications-empty {
@@ -716,13 +658,6 @@
 }
 
 @media (max-width: 768px) {
-  .seller-password-setup-card {
-    grid-template-columns: 1fr;
-  }
-
-  .seller-password-setup-fields {
-    grid-template-columns: 1fr;
-  }
   .admin-header {
     height: auto;
     padding: 15px;

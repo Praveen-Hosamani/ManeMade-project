@@ -2,6 +2,7 @@ package com.manemade.service;
 
 import com.manemade.model.SellerApplication;
 import com.manemade.model.SellerApplicationStatus;
+import com.manemade.repository.ProductRepository;
 import com.manemade.repository.SellerApplicationRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,10 +24,14 @@ public class SellerApplicationService {
     private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
 
     private final SellerApplicationRepository applicationRepository;
+    private final ProductRepository productRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public SellerApplicationService(SellerApplicationRepository applicationRepository) {
+    public SellerApplicationService(
+            SellerApplicationRepository applicationRepository,
+            ProductRepository productRepository) {
         this.applicationRepository = applicationRepository;
+        this.productRepository = productRepository;
     }
 
     @Transactional
@@ -71,6 +76,18 @@ public class SellerApplicationService {
         return applicationRepository.findByStatusAndActiveTrueOrderBySubmittedAtAsc(
                 SellerApplicationStatus.APPROVED
         );
+    }
+
+    @Transactional
+    public void removeApprovedSeller(Long id) {
+        SellerApplication seller = applicationRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ApplicationNotFoundException("Seller account not found."));
+        if (seller.getStatus() != SellerApplicationStatus.APPROVED) {
+            throw new ApplicationConflictException("Only approved sellers can be removed here.");
+        }
+        seller.setActive(false);
+        applicationRepository.save(seller);
+        productRepository.deactivateBySellerId(id);
     }
 
     public List<SellerApplication> getApprovedSellersNeedingPasswordSetup() {

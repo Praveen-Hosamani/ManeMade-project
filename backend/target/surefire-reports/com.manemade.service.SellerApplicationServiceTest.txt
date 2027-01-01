@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.manemade.service.SellerApplicationServiceTest
 -------------------------------------------------------------------------------
-Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.841 s -- in com.manemade.service.SellerApplicationServiceTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.835 s -- in com.manemade.service.SellerApplicationServiceTest

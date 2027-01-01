@@ -65,6 +65,30 @@ public class SellerApplicationController {
         return ResponseEntity.ok(sellerApplicationService.getApprovedActiveSellers());
     }
 
+    @DeleteMapping("/api/admin/sellers/{id}")
+    public ResponseEntity<?> removeApprovedSeller(@PathVariable Long id, HttpServletRequest request) {
+        if (!adminSessionService.isAuthenticated(request)) {
+            return unauthorizedAdmin();
+        }
+        try {
+            sellerApplicationService.removeApprovedSeller(id);
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Seller account removed."
+            ));
+        } catch (SellerApplicationService.ApplicationNotFoundException exception) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                    "success", false,
+                    "message", exception.getMessage()
+            ));
+        } catch (SellerApplicationService.ApplicationConflictException exception) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false,
+                    "message", exception.getMessage()
+            ));
+        }
+    }
+
     @GetMapping("/api/admin/seller-applications/password-setup")
     public ResponseEntity<?> getApprovedSellersNeedingPasswordSetup(HttpServletRequest request) {
         if (!adminSessionService.isAuthenticated(request)) {

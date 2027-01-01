@@ -2,6 +2,7 @@ package com.manemade.service;
 
 import com.manemade.model.SellerApplication;
 import com.manemade.model.SellerApplicationStatus;
+import com.manemade.repository.ProductRepository;
 import com.manemade.repository.SellerApplicationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,11 +24,14 @@ class SellerApplicationServiceTest {
     @Mock
     private SellerApplicationRepository applicationRepository;
 
+    @Mock
+    private ProductRepository productRepository;
+
     private SellerApplicationService applicationService;
 
     @BeforeEach
     void setUp() {
-        applicationService = new SellerApplicationService(applicationRepository);
+        applicationService = new SellerApplicationService(applicationRepository, productRepository);
     }
 
     @Test
@@ -111,6 +115,32 @@ class SellerApplicationServiceTest {
         assertEquals(sellers, applicationService.getApprovedActiveSellers());
         verify(applicationRepository)
                 .findByStatusAndActiveTrueOrderBySubmittedAtAsc(SellerApplicationStatus.APPROVED);
+    }
+
+    @Test
+    void removesApprovedSellerAndDeactivatesTheirProducts() {
+        SellerApplication seller = approvedApplication();
+        when(applicationRepository.findByIdForUpdate(8L)).thenReturn(Optional.of(seller));
+        when(applicationRepository.save(any(SellerApplication.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        applicationService.removeApprovedSeller(8L);
+
+        assertFalse(seller.isActive());
+        verify(applicationRepository).save(seller);
+        verify(productRepository).deactivateBySellerId(8L);
+    }
+
+    @Test
+    void refusesToRemoveNonApprovedSeller() {
+        when(applicationRepository.findByIdForUpdate(8L)).thenReturn(Optional.of(pendingApplication()));
+
+        assertThrows(
+                SellerApplicationService.ApplicationConflictException.class,
+                () -> applicationService.removeApprovedSeller(8L)
+        );
+        verify(applicationRepository, never()).save(any(SellerApplication.class));
+        verifyNoInteractions(productRepository);
     }
 
     @Test

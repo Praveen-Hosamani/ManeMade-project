@@ -39,6 +39,11 @@ function AppContent() {
   }, [cart]);
 
   const addToCart = (product) => {
+    if (!localStorage.getItem('manemade_user')) {
+      window.alert('Please log in as a customer before adding products to your cart.');
+      return;
+    }
+
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === product.id);
       if (existingItem) {

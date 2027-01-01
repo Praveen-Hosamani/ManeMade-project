@@ -20,13 +20,11 @@ const Admin = () => {
   const [orders, setOrders] = useState([]);
   const [sellerApplications, setSellerApplications] = useState([]);
   const [approvedSellers, setApprovedSellers] = useState([]);
-  const [approvedSellersNeedingPasswordSetup, setApprovedSellersNeedingPasswordSetup] = useState([]);
-  const [sellerPasswordForms, setSellerPasswordForms] = useState({});
   const [productError, setProductError] = useState('');
   const [applicationError, setApplicationError] = useState('');
   const [sellerListError, setSellerListError] = useState('');
   const [applicationActionId, setApplicationActionId] = useState(null);
-  const [passwordSetupActionId, setPasswordSetupActionId] = useState(null);
+  const [sellerRemovalId, setSellerRemovalId] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -127,31 +125,18 @@ const Admin = () => {
     setLoading(true);
     setSellerListError('');
     try {
-      const [sellersResponse, passwordSetupResponse] = await Promise.all([
-        fetch('http://localhost:8080/api/admin/sellers', { credentials: 'include' }),
-        fetch('http://localhost:8080/api/admin/seller-applications/password-setup', { credentials: 'include' })
-      ]);
-      const [sellers, sellersNeedingPasswordSetup] = await Promise.all([
-        sellersResponse.json().catch(() => ({})),
-        passwordSetupResponse.json().catch(() => ({}))
-      ]);
-      if (sellersResponse.status === 401 || passwordSetupResponse.status === 401) {
+      const response = await fetch('http://localhost:8080/api/admin/sellers', { credentials: 'include' });
+      const sellers = await response.json().catch(() => ({}));
+      if (response.status === 401) {
         setIsAuthenticated(false);
         throw new Error('Your Admin session has expired. Please sign in again.');
       }
-      if (!sellersResponse.ok) {
+      if (!response.ok) {
         throw new Error(
-          sellers.message || `Unable to load approved sellers (HTTP ${sellersResponse.status}). Restart the backend and try again.`
-        );
-      }
-      if (!passwordSetupResponse.ok) {
-        throw new Error(
-          sellersNeedingPasswordSetup.message
-            || `Unable to load approved seller accounts (HTTP ${passwordSetupResponse.status}). Restart the backend and try again.`
+          sellers.message || `Unable to load approved sellers (HTTP ${response.status}). Restart the backend and try again.`
         );
       }
       setApprovedSellers(sellers);
-      setApprovedSellersNeedingPasswordSetup(sellersNeedingPasswordSetup);
     } catch (error) {
       setSellerListError(error.message || 'Unable to load approved sellers.');
     } finally {
@@ -159,54 +144,32 @@ const Admin = () => {
     }
   };
 
-  const updateSellerPasswordForm = (applicationId, field, value) => {
-    setSellerPasswordForms((current) => ({
-      ...current,
-      [applicationId]: {
-        ...(current[applicationId] || { password: '', confirmPassword: '' }),
-        [field]: value
-      }
-    }));
-  };
+  const removeSeller = async (seller) => {
+    const confirmed = window.confirm(
+      `Remove ${seller.sellerName} (${seller.shopName})? Their account will be deactivated and their products hidden.`
+    );
+    if (!confirmed) return;
 
-  const initializeSellerPassword = async (event, applicationId) => {
-    event.preventDefault();
-    const form = sellerPasswordForms[applicationId] || { password: '', confirmPassword: '' };
-    if (form.password !== form.confirmPassword) {
-      setSellerListError('Password and confirmation do not match.');
-      return;
-    }
-
-    setPasswordSetupActionId(applicationId);
+    setSellerRemovalId(seller.id);
     setSellerListError('');
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/admin/seller-applications/${applicationId}/initialize-password`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(form)
-        }
-      );
-      const data = await response.json();
+      const response = await fetch(`http://localhost:8080/api/admin/sellers/${seller.id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
         setIsAuthenticated(false);
         throw new Error('Your Admin session has expired. Please sign in again.');
       }
       if (!response.ok) {
-        throw new Error(data.message || 'Unable to initialize seller password.');
+        throw new Error(data.message || 'Unable to remove seller.');
       }
-      setSellerPasswordForms((current) => {
-        const next = { ...current };
-        delete next[applicationId];
-        return next;
-      });
-      await fetchApprovedSellers();
+      setApprovedSellers((current) => current.filter((approvedSeller) => approvedSeller.id !== seller.id));
     } catch (error) {
-      setSellerListError(error.message || 'Unable to initialize seller password.');
+      setSellerListError(error.message || 'Unable to remove seller.');
     } finally {
-      setPasswordSetupActionId(null);
+      setSellerRemovalId(null);
     }
   };
 
@@ -906,13 +869,14 @@ const Admin = () => {
               <th>Shop Address</th>
               <th>Category</th>
               <th>Approved</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="5">Loading approved sellers...</td></tr>
+              <tr><td colSpan="6">Loading approved sellers...</td></tr>
             ) : approvedSellers.length === 0 ? (
-              <tr><td colSpan="5" className="seller-applications-empty">No approved sellers yet.</td></tr>
+              <tr><td colSpan="6" className="seller-applications-empty">No approved sellers yet.</td></tr>
             ) : approvedSellers.map((seller) => (
               <tr key={seller.id}>
                 <td>
@@ -938,78 +902,21 @@ const Admin = () => {
                       : '—'}
                   </span>
                 </td>
+                <td>
+                  <button
+                    type="button"
+                    className="seller-review-btn reject"
+                    onClick={() => removeSeller(seller)}
+                    disabled={sellerRemovalId !== null}
+                  >
+                    {sellerRemovalId === seller.id ? 'Removing...' : 'Remove'}
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <section className="seller-password-setup-section" aria-labelledby="seller-password-setup-title">
-        <div className="section-header">
-          <h3 id="seller-password-setup-title">Approved Sellers Needing Password Setup</h3>
-          <span className="count-badge">{approvedSellersNeedingPasswordSetup.length}</span>
-        </div>
-        {loading ? (
-          <p className="seller-applications-empty">Loading password setup requests...</p>
-        ) : approvedSellersNeedingPasswordSetup.length === 0 ? (
-          <p className="seller-applications-empty">No approved sellers need password setup.</p>
-        ) : (
-          <div className="seller-password-setup-list">
-            {approvedSellersNeedingPasswordSetup.map((application) => {
-              const form = sellerPasswordForms[application.id] || { password: '', confirmPassword: '' };
-              return (
-                <form
-                  className="seller-password-setup-card"
-                  key={application.id}
-                  onSubmit={(event) => initializeSellerPassword(event, application.id)}
-                >
-                  <div className="cell-stacked">
-                    <span className="cell-main">{application.sellerName}</span>
-                    <span className="cell-sub">{application.shopName}</span>
-                    <span className="cell-sub">{application.email}</span>
-                  </div>
-                  <div className="seller-password-setup-fields">
-                    <label>
-                      New Password
-                      <input
-                        type="password"
-                        autoComplete="new-password"
-                        value={form.password}
-                        onChange={(event) => updateSellerPasswordForm(
-                          application.id, 'password', event.target.value
-                        )}
-                        minLength="8"
-                        maxLength="72"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Confirm Password
-                      <input
-                        type="password"
-                        autoComplete="new-password"
-                        value={form.confirmPassword}
-                        onChange={(event) => updateSellerPasswordForm(
-                          application.id, 'confirmPassword', event.target.value
-                        )}
-                        minLength="8"
-                        maxLength="72"
-                        required
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className="seller-review-btn approve"
-                      disabled={passwordSetupActionId !== null}
-                    >
-                      {passwordSetupActionId === application.id ? 'Saving...' : 'Set Password & Activate'}
-                    </button>
-                  </div>
-                </form>
-              );
-            })}
-          </div>
-        )}
-      </section>
     </div>
   );
 
