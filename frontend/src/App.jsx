@@ -9,6 +9,10 @@ import Checkout from './components/Checkout';
 import Admin from "./components/Admin.jsx";
 import UserProfile from './components/UserProfile';
 import MyOrders from './components/MyOrders';
+import SellerLogin from './components/SellerLogin';
+import SellerDashboard from './components/SellerDashboard';
+import SellerSelection from './components/SellerSelection';
+import SellerRegister from './components/SellerRegister';
 import './styles/App.css';
 
 // Home Component to group main page content
@@ -82,6 +86,10 @@ function AppContent() {
         />
         <Route path="/checkout" element={<Checkout cart={cart} clearCart={clearCart} />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/seller-login" element={<SellerSelection />} />
+        <Route path="/seller-login/password" element={<SellerLogin />} />
+        <Route path="/seller-register" element={<SellerRegister />} />
+        <Route path="/seller-dashboard" element={<SellerDashboard />} />
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/my-orders" element={<MyOrders />} />
       </Routes>

@@ -7,28 +7,43 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.security.SecureRandom;
 
 @Service
 public class AuthService {
+
+    private static final SecureRandom OTP_RANDOM = new SecureRandom();
 
     @Autowired
     private UserRepository userRepository;
 
     public String generateOtp(String email) {
-        String otp = String.format("%06d", (int) (Math.random() * 1000000)); // 6-digit OTP
         Optional<User> userOpt = userRepository.findByEmail(email);
         
-        boolean isNew = userOpt.isEmpty();
         User user = userOpt.orElseGet(() -> {
             User newUser = new User(email);
             newUser.setCreatedAt(LocalDateTime.now());
             return newUser;
         });
-        
+
+        String otp = storeOtp(user);
+        System.out.println("OTP for " + email + " is: " + otp);
+        return otp;
+    }
+
+    public Optional<String> generateCustomerOtp(String email) {
+        Optional<User> existingUser = userRepository.findByEmailIgnoreCase(email.trim());
+        if (existingUser.isPresent() && "SELLER".equals(existingUser.get().getRole())) {
+            return Optional.empty();
+        }
+        return Optional.of(generateOtp(email));
+    }
+
+    private String storeOtp(User user) {
+        String otp = String.format("%06d", OTP_RANDOM.nextInt(1_000_000));
         user.setOtp(otp);
         user.setOtpExpiry(LocalDateTime.now().plusMinutes(5));
         userRepository.save(user);
-        System.out.println("OTP for " + email + " is: " + otp);
         return otp;
     }
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/navbar.css';
 import LoginModal from './LoginModal';
 
@@ -9,13 +9,23 @@ const Navbar = ({ cartCount }) => {
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showLoginDropdown, setShowLoginDropdown] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('manemade_user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
+  const [sessionAccount, setSessionAccount] = useState(null);
   const dropdownRef = useRef(null);
+  const loginDropdownRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeAccount = sessionAccount || user;
+  const accountName = sessionAccount?.role === 'ADMIN'
+    ? 'Admin'
+    : sessionAccount?.role === 'SELLER'
+      ? sessionAccount.name
+      : user?.firstName || user?.email?.split('@')[0];
 
   // Fetch all products for search
   useEffect(() => {
@@ -25,11 +35,54 @@ const Navbar = ({ cartCount }) => {
       .catch(err => console.error('Error fetching products for navbar:', err));
   }, []);
 
+  useEffect(() => {
+    let isCurrent = true;
+    const refreshSessionAccount = async () => {
+      try {
+        const adminResponse = await fetch('http://localhost:8080/api/admin/session', {
+          credentials: 'include'
+        });
+        if (!isCurrent) return;
+        if (adminResponse.ok) {
+          setSessionAccount({ role: 'ADMIN' });
+          return;
+        }
+
+        const sellerResponse = await fetch('http://localhost:8080/api/auth/seller/session', {
+          credentials: 'include'
+        });
+        if (!isCurrent) return;
+        if (sellerResponse.ok) {
+          const seller = await sellerResponse.json();
+          setSessionAccount({
+            role: 'SELLER',
+            name: seller.sellerName || seller.email?.split('@')[0] || 'Seller'
+          });
+          return;
+        }
+
+        setSessionAccount(null);
+      } catch (error) {
+        console.error('Error checking navbar login session:', error);
+      }
+    };
+
+    refreshSessionAccount();
+    window.addEventListener('manemade-auth-change', refreshSessionAccount);
+    return () => {
+      isCurrent = false;
+      window.removeEventListener('manemade-auth-change', refreshSessionAccount);
+    };
+  }, [location.pathname]);
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowDropdown(false);
+      }
+      if (loginDropdownRef.current && !loginDropdownRef.current.contains(event.target)) {
+        setShowLoginDropdown(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -86,6 +139,25 @@ const Navbar = ({ cartCount }) => {
   };
 
   const handleLogout = () => {
+    if (sessionAccount) {
+      const logoutUrl = sessionAccount.role === 'ADMIN'
+        ? 'http://localhost:8080/api/admin/logout'
+        : 'http://localhost:8080/api/auth/seller/logout';
+      fetch(logoutUrl, {
+        method: 'POST',
+        credentials: 'include'
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Logout failed (HTTP ${response.status}).`);
+          }
+          setSessionAccount(null);
+          setShowProfileDropdown(false);
+        })
+        .catch((error) => console.error('Error ending login session:', error));
+      return;
+    }
+
     localStorage.removeItem('manemade_user');
     setUser(null);
     setShowProfileDropdown(false);
@@ -154,7 +226,7 @@ const Navbar = ({ cartCount }) => {
       </div>
 
       <div className="navbar-actions">
-        {user ? (
+        {activeAccount ? (
           <div 
             className="user-profile-container" 
             onMouseEnter={() => setShowProfileDropdown(true)}
@@ -167,7 +239,7 @@ const Navbar = ({ cartCount }) => {
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </div>
-              <span className="user-name">{user.firstName || user.email.split('@')[0]}</span>
+              <span className="user-name">{accountName}</span>
               <svg className={`chevron-icon ${showProfileDropdown ? 'rotate' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                 <path d="m6 9 6 6 6-6"></path>
               </svg>
@@ -187,7 +259,7 @@ const Navbar = ({ cartCount }) => {
                   </div>
                   <span>My Orders</span>
                 </Link>
-                {user.role === 'ADMIN' && (
+                {(sessionAccount?.role === 'ADMIN' || user?.role === 'ADMIN') && (
                   <Link to="/admin" className="dropdown-item">
                     <div className="item-icon admin">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
@@ -206,7 +278,88 @@ const Navbar = ({ cartCount }) => {
             )}
           </div>
         ) : (
-          <button className="action-btn" onClick={() => setIsLoginModalOpen(true)}>Login</button>
+          <div
+            className="login-dropdown-container"
+            ref={loginDropdownRef}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setShowLoginDropdown(true);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse') setShowLoginDropdown(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setShowLoginDropdown(false);
+                event.target.blur();
+              }
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setShowLoginDropdown(false);
+              }
+            }}
+          >
+            <button
+              type="button"
+              className="action-btn login-dropdown-trigger"
+              aria-haspopup="true"
+              aria-expanded={showLoginDropdown}
+              onClick={() => setShowLoginDropdown((isOpen) => !isOpen)}
+            >
+              Login
+              <svg className={`chevron-icon ${showLoginDropdown ? 'rotate' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+            <div className={`login-dropdown${showLoginDropdown ? ' is-open' : ''}`} role="menu">
+              <button
+                type="button"
+                className="dropdown-item"
+                role="menuitem"
+                onClick={() => {
+                  setShowLoginDropdown(false);
+                  setIsLoginModalOpen(true);
+                }}
+              >
+                <span className="item-icon customer-login-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="8" r="5"></circle>
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                  </svg>
+                </span>
+                <span>Customer Login</span>
+              </button>
+              <Link
+                to="/seller-login"
+                className="dropdown-item"
+                role="menuitem"
+                onClick={() => setShowLoginDropdown(false)}
+              >
+                <span className="item-icon seller-dropdown-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"></path>
+                    <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"></path>
+                    <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"></path>
+                  </svg>
+                </span>
+                <span>Seller Login</span>
+              </Link>
+              <Link
+                to="/admin"
+                className="dropdown-item"
+                role="menuitem"
+                onClick={() => setShowLoginDropdown(false)}
+              >
+                <span className="item-icon admin-login-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+                <span>Admin Login</span>
+              </Link>
+            </div>
+          </div>
         )}
         <Link to="/cart" className="action-btn cart-btn">
           Cart
@@ -226,6 +379,7 @@ const Navbar = ({ cartCount }) => {
         onClose={() => setIsLoginModalOpen(false)} 
         onLoginSuccess={(userData) => {
           setUser(userData);
+          setSessionAccount(null);
           localStorage.setItem('manemade_user', JSON.stringify(userData));
         }}
       />

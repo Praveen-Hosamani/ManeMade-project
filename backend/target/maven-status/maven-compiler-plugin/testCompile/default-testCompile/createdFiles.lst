@@ -1,0 +1,7 @@
+com\manemade\service\ProductServiceTest.class
+com\manemade\service\AdminSessionServiceTest.class
+com\manemade\service\SellerApplicationServiceTest.class
+com\manemade\controller\UserControllerTest.class
+com\manemade\controller\AdminAuthControllerTest.class
+com\manemade\controller\OrderControllerSellerCommerceTest.class
+com\manemade\controller\SellerApplicationControllerTest.class

@@ -6,22 +6,30 @@ const AdminLogin = ({ onLogin }) => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
 
-    // Adding a slight delay for better UX (feels like it's checking)
-    setTimeout(() => {
-      if (password === 'PRAVEENp@123') {
-        sessionStorage.setItem('admin_authenticated', 'true');
+    try {
+      const response = await fetch('http://localhost:8080/api/admin/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await response.json();
+      if (response.ok) {
+        window.dispatchEvent(new Event('manemade-auth-change'));
         onLogin();
       } else {
-        setError('Invalid admin password. Access denied.');
-        setPassword('');
+        setError(data.message || 'Unable to authenticate Admin.');
       }
+    } catch {
+      setError('Unable to connect to Admin authentication. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   return (

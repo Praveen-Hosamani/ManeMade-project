@@ -30,6 +30,9 @@ public class OrderItem {
     @Column(nullable = false)
     private Double price; // Price at the time of purchase
 
+    @Column(name = "seller_status", nullable = false, columnDefinition = "varchar(30) default 'Processing'")
+    private String sellerStatus = "Processing";
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -45,4 +48,7 @@ public class OrderItem {
 
     public Double getPrice() { return price; }
     public void setPrice(Double price) { this.price = price; }
+
+    public String getSellerStatus() { return sellerStatus; }
+    public void setSellerStatus(String sellerStatus) { this.sellerStatus = sellerStatus; }
 }

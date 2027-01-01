@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.manemade.controller.SellerApplicationControllerTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.240 s -- in com.manemade.controller.SellerApplicationControllerTest

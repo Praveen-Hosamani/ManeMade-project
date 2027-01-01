@@ -1,5 +1,6 @@
 package com.manemade.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,8 +26,39 @@ public class Product {
     private String stockStatus;
 
     private String updates;
+    @Column(length = 2048)
     private String image;
     private String weight;
+
+    @Column(length = 100)
+    private String category;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "stock_quantity", nullable = false, columnDefinition = "integer default 0")
+    private Integer stockQuantity = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "approval_status",
+            nullable = false,
+            columnDefinition = "varchar(20) default 'APPROVED'"
+    )
+    private ProductApprovalStatus approvalStatus = ProductApprovalStatus.APPROVED;
+
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean active = true;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean deleted;
+
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller_application_id")
+    private SellerApplication seller;
 
     // Default constructor for JPA
     public Product() {}
@@ -52,4 +84,32 @@ public class Product {
 
     public String getWeight() { return weight; }
     public void setWeight(String weight) { this.weight = weight; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public Integer getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(Integer stockQuantity) { this.stockQuantity = stockQuantity; }
+
+    public ProductApprovalStatus getApprovalStatus() { return approvalStatus; }
+    public void setApprovalStatus(ProductApprovalStatus approvalStatus) { this.approvalStatus = approvalStatus; }
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+
+    public boolean isDeleted() { return deleted; }
+    public void setDeleted(boolean deleted) { this.deleted = deleted; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+
+    @JsonIgnore
+    public SellerApplication getSeller() { return seller; }
+    public void setSeller(SellerApplication seller) { this.seller = seller; }
+
+    public String getSellerName() { return seller == null ? null : seller.getSellerName(); }
+    public String getShopName() { return seller == null ? null : seller.getShopName(); }
 }

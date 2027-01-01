@@ -220,6 +220,49 @@
 /* Equal Column Widths for Balanced Gaps */
 .products-table th, .products-table td { width: 20%; }
 .products-table th:nth-child(5), .products-table td:nth-child(5) { text-align: center; }
+.products-table .cell-actions { flex-wrap: wrap; justify-content: center; }
+.products-table .cell-stacked { max-width: 300px; }
+
+.product-approval-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 100px;
+  background: #fff7e6;
+  color: #9a5b00;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.product-approval-badge.approved { background: #eaf8f0; color: #258455; }
+.product-approval-badge.rejected { background: #fff0ef; color: #c24843; }
+
+.product-review-btn {
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.product-review-btn.approve { border-color: #b9e4c9; color: #247a4b; }
+.product-review-btn.reject { border-color: #f2c2be; color: #bb433d; }
+.product-review-btn.availability { border-color: #cbd5e1; }
+.product-review-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.admin-inline-error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #f2c2be;
+  border-radius: 8px;
+  background: #fff4f3;
+  color: #a93630;
+}
 
 .orders-table th:nth-child(1), .orders-table td:nth-child(1) { width: 140px; } /* ID */
 .orders-table th:nth-child(2), .orders-table td:nth-child(2) { width: auto; }  /* Customer */
@@ -238,6 +281,154 @@
   font-size: 0.95rem;
   border-bottom: 1px solid #f8fafc;
   vertical-align: middle;
+}
+
+.seller-applications-table {
+  min-width: 1050px;
+}
+
+.seller-products-table {
+  min-width: 1050px;
+}
+
+.seller-product-details {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}
+
+.seller-product-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.seller-applications-table td:nth-child(3) {
+  max-width: 300px;
+  overflow-wrap: anywhere;
+}
+
+.approved-sellers-table {
+  min-width: 1000px;
+}
+
+.approved-sellers-table td:nth-child(3) {
+  max-width: 360px;
+  overflow-wrap: anywhere;
+}
+
+.seller-review-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.seller-review-btn {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.seller-review-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.seller-review-btn.approve {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.seller-review-btn.approve:hover:not(:disabled) {
+  background: #d1fae5;
+}
+
+.seller-review-btn.reject {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.seller-review-btn.reject:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.seller-application-error {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.seller-password-setup-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.seller-password-setup-section h3 {
+  margin: 0;
+  color: var(--admin-text);
+}
+
+.seller-password-setup-list {
+  display: grid;
+  gap: 14px;
+}
+
+.seller-password-setup-card {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.seller-password-setup-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.seller-password-setup-fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--admin-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.seller-password-setup-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.seller-password-setup-fields button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.seller-applications-empty {
+  text-align: center;
+  padding: 2rem !important;
 }
 
 /* Stacked Cell Layouts */
@@ -525,6 +716,13 @@
 }
 
 @media (max-width: 768px) {
+  .seller-password-setup-card {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-password-setup-fields {
+    grid-template-columns: 1fr;
+  }
   .admin-header {
     height: auto;
     padding: 15px;
