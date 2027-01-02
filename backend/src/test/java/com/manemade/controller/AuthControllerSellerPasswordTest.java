@@ -127,7 +127,7 @@ class AuthControllerSellerPasswordTest {
 
     @Test
     void customerOtpRoutesRemainAvailableAndUnchanged() throws Exception {
-        when(authService.generateCustomerOtp("customer@example.com")).thenReturn(Optional.of("654321"));
+        when(authService.generateCustomerOtp("customer@example.com")).thenReturn("654321");
         User customer = new User("customer@example.com");
         when(authService.verifyOtp("customer@example.com", "654321")).thenReturn(true);
         when(authService.getUserByEmail("customer@example.com")).thenReturn(customer);

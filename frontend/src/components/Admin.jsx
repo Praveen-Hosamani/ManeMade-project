@@ -38,6 +38,7 @@ const Admin = () => {
       console.error('Error ending Admin session:', error);
     }
     setIsAuthenticated(false);
+    sessionStorage.setItem('manemade_tab_account', JSON.stringify({ role: 'ANONYMOUS' }));
     window.dispatchEvent(new Event('manemade-auth-change'));
   };
 

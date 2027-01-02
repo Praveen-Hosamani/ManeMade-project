@@ -20,6 +20,7 @@ const AdminLogin = ({ onLogin }) => {
       });
       const data = await response.json();
       if (response.ok) {
+        sessionStorage.setItem('manemade_tab_account', JSON.stringify({ role: 'ADMIN' }));
         window.dispatchEvent(new Event('manemade-auth-change'));
         onLogin();
       } else {

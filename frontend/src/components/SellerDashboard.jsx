@@ -145,6 +145,8 @@ const SellerDashboard = () => {
     setError('');
     try {
       await apiRequest('/auth/seller/logout', { method: 'POST' });
+      sessionStorage.setItem('manemade_tab_account', JSON.stringify({ role: 'ANONYMOUS' }));
+      window.dispatchEvent(new Event('manemade-auth-change'));
       navigate('/seller-login/password', { replace: true });
     } catch (requestError) {
       setError(requestError.message || 'Unable to log out. Please try again.');

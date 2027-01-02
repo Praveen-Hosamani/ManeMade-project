@@ -35,12 +35,25 @@ const SellerLogin = () => {
       const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
+        const sessionResponse = await fetch('http://localhost:8080/api/auth/seller/session', {
+          credentials: 'include'
+        });
+        const seller = await sessionResponse.json().catch(() => ({}));
+        if (!sessionResponse.ok) {
+          throw new Error(seller.message || 'Unable to load your Seller profile after login.');
+        }
+        sessionStorage.setItem('manemade_tab_account', JSON.stringify({
+          ...seller,
+          role: 'SELLER',
+          name: seller.sellerName || seller.email?.split('@')[0] || 'Seller'
+        }));
+        window.dispatchEvent(new Event('manemade-auth-change'));
         navigate('/seller-dashboard', { replace: true });
       } else {
         setError(getApiErrorMessage(response, data));
       }
-    } catch {
-      setError('Unable to connect. Please try again.');
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to connect. Please try again.');
     } finally {
       setLoading(false);
     }

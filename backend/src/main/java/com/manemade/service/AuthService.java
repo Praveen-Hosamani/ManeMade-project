@@ -18,10 +18,11 @@ public class AuthService {
     private UserRepository userRepository;
 
     public String generateOtp(String email) {
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        String normalizedEmail = email.trim();
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
         
         User user = userOpt.orElseGet(() -> {
-            User newUser = new User(email);
+            User newUser = new User(normalizedEmail);
             newUser.setCreatedAt(LocalDateTime.now());
             return newUser;
         });
@@ -31,12 +32,8 @@ public class AuthService {
         return otp;
     }
 
-    public Optional<String> generateCustomerOtp(String email) {
-        Optional<User> existingUser = userRepository.findByEmailIgnoreCase(email.trim());
-        if (existingUser.isPresent() && "SELLER".equals(existingUser.get().getRole())) {
-            return Optional.empty();
-        }
-        return Optional.of(generateOtp(email));
+    public String generateCustomerOtp(String email) {
+        return generateOtp(email);
     }
 
     private String storeOtp(User user) {

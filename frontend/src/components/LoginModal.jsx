@@ -75,7 +75,7 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
       const data = await response.json();
       
       if (response.ok) {
-        if (data.isNewUser) {
+        if (data.isNewUser || !data.user?.firstName?.trim()) {
           setUserData(data.user); // Store basic user info
           setStep(3); // Go to Name Entry step
         } else {

@@ -3,6 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/navbar.css';
 import LoginModal from './LoginModal';
 
+const TAB_ACCOUNT_KEY = 'manemade_tab_account';
+
+const getTabAccount = () => {
+  const savedAccount = sessionStorage.getItem(TAB_ACCOUNT_KEY);
+  return savedAccount ? JSON.parse(savedAccount) : null;
+};
+
 const Navbar = ({ cartCount }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [products, setProducts] = useState([]);
@@ -15,18 +22,24 @@ const Navbar = ({ cartCount }) => {
     const savedUser = localStorage.getItem('manemade_user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
+  const [tabAccount, setTabAccount] = useState(getTabAccount);
   const [sessionAccount, setSessionAccount] = useState(null);
   const dropdownRef = useRef(null);
   const loginDropdownRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const activeAccount = sessionAccount || user;
-  const accountName = sessionAccount?.role === 'ADMIN'
+  const activeAccount = tabAccount
+    ? tabAccount.role === 'ANONYMOUS' ? null : tabAccount
+    : sessionAccount || user;
+  const accountRole = activeAccount?.role === 'SELLER' && activeAccount.firstName && !activeAccount.sellerName
+    ? 'CUSTOMER'
+    : activeAccount?.role || (!tabAccount && !sessionAccount && user ? 'CUSTOMER' : null);
+  const accountName = accountRole === 'ADMIN'
     ? 'Admin'
-    : sessionAccount?.role === 'SELLER'
-      ? sessionAccount.name
-      : user?.firstName || user?.email?.split('@')[0];
-  const isCustomerAccount = !sessionAccount && user?.role !== 'ADMIN' && user?.role !== 'SELLER';
+    : accountRole === 'SELLER'
+      ? activeAccount.name || activeAccount.sellerName || activeAccount.email?.split('@')[0] || 'Seller'
+      : activeAccount?.firstName || 'Customer';
+  const isCustomerAccount = accountRole === 'CUSTOMER'
 
   // Fetch all products for search
   useEffect(() => {
@@ -39,6 +52,13 @@ const Navbar = ({ cartCount }) => {
   useEffect(() => {
     let isCurrent = true;
     const refreshSessionAccount = async () => {
+      const savedTabAccount = getTabAccount();
+      if (savedTabAccount) {
+        setTabAccount(savedTabAccount);
+        setSessionAccount(null);
+        return;
+      }
+
       try {
         const adminResponse = await fetch('http://localhost:8080/api/admin/session', {
           credentials: 'include'
@@ -140,8 +160,8 @@ const Navbar = ({ cartCount }) => {
   };
 
   const handleLogout = () => {
-    if (sessionAccount) {
-      const logoutUrl = sessionAccount.role === 'ADMIN'
+    if (accountRole === 'ADMIN' || accountRole === 'SELLER') {
+      const logoutUrl = accountRole === 'ADMIN'
         ? 'http://localhost:8080/api/admin/logout'
         : 'http://localhost:8080/api/auth/seller/logout';
       fetch(logoutUrl, {
@@ -152,6 +172,9 @@ const Navbar = ({ cartCount }) => {
           if (!response.ok) {
             throw new Error(`Logout failed (HTTP ${response.status}).`);
           }
+          const anonymousAccount = { role: 'ANONYMOUS' };
+          sessionStorage.setItem(TAB_ACCOUNT_KEY, JSON.stringify(anonymousAccount));
+          setTabAccount(anonymousAccount);
           setSessionAccount(null);
           setShowProfileDropdown(false);
         })
@@ -160,6 +183,9 @@ const Navbar = ({ cartCount }) => {
     }
 
     localStorage.removeItem('manemade_user');
+    const anonymousAccount = { role: 'ANONYMOUS' };
+    sessionStorage.setItem(TAB_ACCOUNT_KEY, JSON.stringify(anonymousAccount));
+    setTabAccount(anonymousAccount);
     setUser(null);
     setShowProfileDropdown(false);
     navigate('/');
@@ -262,7 +288,7 @@ const Navbar = ({ cartCount }) => {
                     <span>My Orders</span>
                   </Link>
                 )}
-                {(sessionAccount?.role === 'ADMIN' || user?.role === 'ADMIN') && (
+                {accountRole === 'ADMIN' && (
                   <Link to="/admin" className="dropdown-item">
                     <div className="item-icon admin">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
@@ -381,9 +407,12 @@ const Navbar = ({ cartCount }) => {
         isOpen={isLoginModalOpen} 
         onClose={() => setIsLoginModalOpen(false)} 
         onLoginSuccess={(userData) => {
-          setUser(userData);
+          const customerAccount = { ...userData, role: 'CUSTOMER' };
+          setUser(customerAccount);
+          setTabAccount(customerAccount);
           setSessionAccount(null);
-          localStorage.setItem('manemade_user', JSON.stringify(userData));
+          localStorage.setItem('manemade_user', JSON.stringify(customerAccount));
+          sessionStorage.setItem(TAB_ACCOUNT_KEY, JSON.stringify(customerAccount));
         }}
       />
     </nav>

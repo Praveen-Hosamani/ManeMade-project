@@ -30,17 +30,11 @@ public class AuthController {
         if (email == null || email.isEmpty()) {
             return ResponseEntity.badRequest().body("Email is required");
         }
-        Optional<String> otp = authService.generateCustomerOtp(email);
-        if (otp.isEmpty()) {
-            return ResponseEntity.status(403).body(Map.of(
-                    "success", false,
-                    "message", "Seller accounts must use Seller Login."
-            ));
-        }
+        String otp = authService.generateCustomerOtp(email);
         return ResponseEntity.ok(Map.of(
             "success", true, 
             "message", "OTP generated successfully",
-            "otp", otp.get()
+            "otp", otp
         ));
     }
 
